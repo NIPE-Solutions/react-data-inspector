@@ -17,7 +17,7 @@ Assessed 2026-09-30. Version: 1.0.0. Stable publication is performed by the prot
 
 The harness covers unit/component behavior and browser interactions, including search during random updates every 50 ms, documentation without JavaScript, website hydration, classic presentation, legal routes, documentation content search, and mobile layouts. CI runs the full checks for React 18.3.1 and 19.3.0; use the commit-specific workflow result and test summaries as current verification evidence. The website build verifies every indexed route and compiles the public documentation examples. Counts are reported by the tools rather than fixed here as the suite grows.
 
-The browser runner is pinned to Playwright 1.58.2 to support the WebKit build available on this macOS host. This is not evidence of current Safari or iOS support; current-browser CI and physical-device checks remain necessary.
+The September assessment used Playwright 1.58.2 for the WebKit build available on the assessment host. The Node 24 and 26 CI matrix uses Playwright 1.63.0. Safari and iOS qualification still requires checks on physical devices.
 
 The [playground](playground.md) provides repeatable live application-state simulations and opt-in measurement tools. It is not a completed production integration or human accessibility audit.
 
