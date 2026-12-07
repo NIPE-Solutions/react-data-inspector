@@ -284,7 +284,10 @@ function validateCiWorkflow(workflow) {
   assert.doesNotMatch(JSON.stringify(workflow), /"id-token":"write"/)
 
   const matrix = workflow.jobs.test
-  assert.equal(matrix['runs-on'], 'ubuntu-24.04')
+  assert.equal(
+    matrix['runs-on'],
+    "${{ vars.NIPE_OSS_CI_RUNNER || 'ubuntu-24.04' }}",
+  )
   assert.ok(matrix['timeout-minutes'] > 0)
   assert.ok(matrix['timeout-minutes'] <= 60)
   assert.equal(matrix.strategy?.['fail-fast'], false)

@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.NIPE_OSS_CI_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -59,7 +59,7 @@ jobs:
     name: Verified
     if: always()
     needs: test
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.NIPE_OSS_CI_RUNNER || 'ubuntu-24.04' }}
     steps:
       - name: Require every Node.js and React combination to pass
         env:
