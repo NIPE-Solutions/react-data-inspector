@@ -27,7 +27,7 @@ const expectedFiles = JSON.parse(
   ),
 )
 
-test('CI retains the React matrix without publication privileges', async () => {
+test('CI retains the Node.js and React matrix without publication privileges', async () => {
   validateCiWorkflow(await readWorkflow('.github/workflows/ci.yml'))
 })
 
@@ -255,10 +255,10 @@ function assertActionMajor(job, action, major = 7) {
   assert.equal(findAction(job, action).uses, `${action}@v${major}`)
 }
 
-function assertNodeSetup(job, { registry = false } = {}) {
+function assertNodeSetup(job, { registry = false, nodeVersion = '24' } = {}) {
   assertActionMajor(job, 'actions/setup-node')
   const setup = findAction(job, 'actions/setup-node')
-  assert.equal(String(setup.with?.['node-version']), '24')
+  assert.equal(String(setup.with?.['node-version']), nodeVersion)
   if (registry) {
     assert.equal(setup.with?.['registry-url'], 'https://registry.npmjs.org')
     assert.equal(setup.with?.cache, undefined)
@@ -290,7 +290,8 @@ function validateCiWorkflow(workflow) {
   assert.equal(matrix.strategy?.['fail-fast'], false)
   assert.deepEqual(matrix.strategy?.matrix?.react, ['18.3.1', '19.3.0'])
   assertActionMajor(matrix, 'actions/checkout')
-  assertNodeSetup(matrix)
+  assert.deepEqual(matrix.strategy?.matrix?.node, [24, 26])
+  assertNodeSetup(matrix, { nodeVersion: '${{ matrix.node }}' })
   assertRequiredCommands(matrix, [
     'npm ci',
     'npm install --no-save --ignore-scripts react@${{ matrix.react }} react-dom@${{ matrix.react }}',
@@ -303,7 +304,10 @@ function validateCiWorkflow(workflow) {
   assertActionMajor(matrix, 'actions/upload-artifact')
   assert.equal(artifact.if, 'failure()')
   assert.equal(artifact['continue-on-error'], true)
-  assert.equal(artifact.with?.name, 'evidence-react-${{ matrix.react }}')
+  assert.equal(
+    artifact.with?.name,
+    'evidence-node-${{ matrix.node }}-react-${{ matrix.react }}',
+  )
   assert.equal(artifact.with?.['if-no-files-found'], 'ignore')
   assert.ok(artifact.with?.['retention-days'] <= 7)
   assert.match(artifact.with?.path ?? '', /test-results/)
