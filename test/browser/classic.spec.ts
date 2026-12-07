@@ -145,6 +145,8 @@ test('multiline closing offsets stay correct across virtual gaps and keyboard na
 test('deep classic closing lines stay outside data navigation while contributing virtual height', async ({
   page,
 }) => {
+  // This scenario sends 198 real key presses before checking virtual layout.
+  test.slow()
   let value: unknown = 'leaf'
   for (let depth = 0; depth < 120; depth++) value = { child: value }
   await page.goto('/playground?section=json')
